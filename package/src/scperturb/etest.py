@@ -9,7 +9,7 @@ from joblib import Parallel, delayed
 
 # TODO make etest allow for multiple controls (accept list of controls)
 
-def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
+def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='euclidean',
           control='control', alpha=0.05, runs=1000, sample_correct=True, n_jobs=-1,
           correction_method='holm-sidak', verbose=True):
     """Performs Monte Carlo permutation test with E-distance as test statistic.
@@ -25,7 +25,7 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
         Key in adata.obs specifying the groups to consider.
     obsm_key: `str` in adata.obsm (default: `adata.obsm['X_pca']`)
         Key for embedding coordinates to use.
-    dist: `str` for any distance in scipy.spatial.distance (default: `sqeuclidean`)
+    dist: `str` for any distance in scipy.spatial.distance (default: `euclidean`)
         Distance metric to use in embedding space.
     control: `str` or list of `str` of categories in `adata.obs[obskey]` (default: `'control'`)
         Defines the control group(s) in adata.obs[obs_key] to test against.
