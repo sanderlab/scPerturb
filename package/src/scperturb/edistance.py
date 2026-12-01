@@ -8,7 +8,7 @@ from itertools import combinations
 from joblib import Parallel, delayed
 from warnings import warn
 
-def pairwise_pca_distances(adata, obs_key, obsm_key='X_pca', dist='sqeuclidean',
+def pairwise_pca_distances(adata, obs_key, obsm_key='X_pca', dist='euclidean',
                            sample_correct=True, n_jobs=-1, verbose=True):
     """Average of pairwise PCA distances between cells of each group in obs_key.
     For each pair of groups defined in adata.obs[obs_key] (e.g. perturbations)
@@ -23,7 +23,7 @@ def pairwise_pca_distances(adata, obs_key, obsm_key='X_pca', dist='sqeuclidean',
         Key in adata.obs specifying the groups to consider.
     obsm_key: `str` in adata.obsm (default: `adata.obsm['X_pca']`)
         Key for embedding coordinates to use.
-    dist: `str` for any distance in scipy.spatial.distance (default: `sqeuclidean`)
+    dist: `str` for any distance in scipy.spatial.distance (default: `euclidean`)
         Distance metric to use in embedding space.
     sample_correct: `bool` (default: `True`)
         Whether make the estimator for sigma more unbiased (dividing by N-1 instead of N, similar to sample and population variance).
@@ -68,7 +68,7 @@ def pairwise_pca_distances(adata, obs_key, obsm_key='X_pca', dist='sqeuclidean',
     return df
 
 def edist(adata, obs_key='perturbation', obsm_key='X_pca', pwd=None, 
-          dist='sqeuclidean', sample_correct=True, n_jobs=1, verbose=True):
+          dist='euclidean', sample_correct=True, n_jobs=1, verbose=True):
     """Computes the edistance to control. Accepts precomputed pwd.
     Computes the pairwise E-distances between all groups of cells defined in
     adata.obs[obs_key] (e.g. perturbations). Distances are computed in embedding
@@ -82,7 +82,7 @@ def edist(adata, obs_key='perturbation', obsm_key='X_pca', pwd=None,
         Key in adata.obs specifying the groups to consider.
     obsm_key: `str` in adata.obsm (default: `adata.obsm['X_pca']`)
         Key for embedding coordinates to use.
-    dist: `str` for any distance in scipy.spatial.distance (default: `sqeuclidean`)
+    dist: `str` for any distance in scipy.spatial.distance (default: `euclidean`)
         Distance metric to use in embedding space.
     sample_correct: `bool` (default: `True`)
         Whether make the estimator for sigma more unbiased (dividing by N-1 instead of N, similar to sample and population variance).
@@ -106,7 +106,7 @@ def edist(adata, obs_key='perturbation', obsm_key='X_pca', pwd=None,
     return estats
 
 def onesided_pca_distances(adata, obs_key, control, obsm_key='X_pca', 
-                           dist='sqeuclidean', sample_correct=True,
+                           dist='euclidean', sample_correct=True,
                            n_jobs=-1, verbose=True):
     """Average of pairwise PCA distances between cells of each group in obs_key with control group.
     For each group defined in adata.obs[obs_key] (e.g. perturbations)
@@ -123,7 +123,7 @@ def onesided_pca_distances(adata, obs_key, control, obsm_key='X_pca',
         Group(s) in obs_key for control cells.
     obsm_key: `str` in adata.obsm (default: `adata.obsm['X_pca']`)
         Key for embedding coordinates to use.
-    dist: `str` for any distance in scipy.spatial.distance (default: `sqeuclidean`)
+    dist: `str` for any distance in scipy.spatial.distance (default: `euclidean`)
         Distance metric to use in embedding space.
     sample_correct: `bool` (default: `True`)
         Whether make the estimator for sigma more unbiased (dividing by N-1 instead of N, similar to sample and population variance).
@@ -164,7 +164,7 @@ def onesided_pca_distances(adata, obs_key, control, obsm_key='X_pca',
     df.name = f'PCA distances to control'
     return df
 
-def self_pca_distances(adata, obs_key, obsm_key='X_pca', dist='sqeuclidean', 
+def self_pca_distances(adata, obs_key, obsm_key='X_pca', dist='euclidean', 
                        sample_correct=True, n_jobs=-1, verbose=True):
     """Average of pairwise PCA distances between cells within each group in obs_key.
     For each group defined in adata.obs[obs_key] (e.g. perturbations)
@@ -179,7 +179,7 @@ def self_pca_distances(adata, obs_key, obsm_key='X_pca', dist='sqeuclidean',
         Key in adata.obs specifying the groups to consider.
     obsm_key: `str` in adata.obsm (default: `adata.obsm['X_pca']`)
         Key for embedding coordinates to use.
-    dist: `str` for any distance in scipy.spatial.distance (default: `sqeuclidean`)
+    dist: `str` for any distance in scipy.spatial.distance (default: `euclidean`)
         Distance metric to use in embedding space.
     sample_correct: `bool` (default: `True`)
         Whether make the estimator for sigma more unbiased (dividing by N-1 instead of N, similar to sample and population variance).
@@ -214,7 +214,7 @@ def self_pca_distances(adata, obs_key, obsm_key='X_pca', dist='sqeuclidean',
     return df
 
 def edist_to_control(adata, obs_key='perturbation', control='control', 
-                     obsm_key='X_pca', dist='sqeuclidean',  
+                     obsm_key='X_pca', dist='euclidean',  
                      sample_correct=True, n_jobs=-1, verbose=True):
     """Computes the edistance to control.
     Computes the all E-distances between all groups of cells defined in
@@ -231,7 +231,7 @@ def edist_to_control(adata, obs_key='perturbation', control='control',
         Group(s) in obs_key for control cells.
     obsm_key: `str` in adata.obsm (default: `adata.obsm['X_pca']`)
         Key for embedding coordinates to use.
-    dist: `str` for any distance in scipy.spatial.distance (default: `sqeuclidean`)
+    dist: `str` for any distance in scipy.spatial.distance (default: `euclidean`)
         Distance metric to use in embedding space.
     sample_correct: `bool` (default: `True`)
         Whether make the estimator for sigma more unbiased (dividing by N-1 instead of N, similar to sample and population variance).
