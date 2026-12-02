@@ -148,14 +148,19 @@ def onesided_pca_distances(adata, obs_key, control, obsm_key='X_pca',
     df = pd.DataFrame(index=groups, columns=['distance'], dtype=float)
     fct = tqdm if verbose else lambda x: x
     
-    x1 = adata[adata.obs[obs_key].isin(control)].obsm[obsm_key].copy()
+    control_mask = adata.obs[obs_key].isin(control)
+    control_labels = adata.obs.loc[control_mask, obs_key].to_numpy()
+    x1 = adata[control_mask].obsm[obsm_key].copy()
     N = len(x1)
     def one_step(p):
         x2 = adata[adata.obs[obs_key]==p].obsm[obsm_key].copy()
         pwd = pairwise_distances(x1, x2, metric=dist)
         factor = N * len(x2)
-        if sample_correct and p in control:
-            factor -= len(x2)  # Exclude one self-pair for each cell in this group.
+        if p in control:
+            # The distance backend sees two different arrays, so clear the self-pairs explicitly.
+            pwd[np.flatnonzero(control_labels == p), np.arange(len(x2))] = 0
+            if sample_correct:
+                factor -= len(x2)
         mean_pwd = np.sum(pwd) / factor
         return (p, mean_pwd)
     res = Parallel(n_jobs=n_jobs)(delayed(one_step)(p) for p in fct(groups))

@@ -32,3 +32,21 @@ def test_edist_to_control_pools_control_cells(sample_correct, expected):
     np.testing.assert_allclose(
         result.loc[["control_a", "control_b", "treated"], "distance"], expected
     )
+
+
+@pytest.mark.parametrize("sample_correct, expected", [(True, -0.5), (False, 0.5)])
+def test_edist_to_control_excludes_cosine_self_distances(sample_correct, expected):
+    adata = AnnData(
+        np.zeros((4, 1)),
+        obs=pd.DataFrame(
+            {"perturbation": ["control", "control", "treated", "treated"]},
+            index=["cell_0", "cell_1", "cell_2", "cell_3"],
+        ),
+    )
+    adata.obsm["X_pca"] = np.array([[0, 0], [1, 0], [1, 0], [0, 1]])
+
+    result = edist_to_control(
+        adata, dist="cosine", sample_correct=sample_correct, n_jobs=1, verbose=False
+    )
+
+    np.testing.assert_allclose(result["distance"], [0, expected])
