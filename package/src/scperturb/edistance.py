@@ -153,8 +153,9 @@ def onesided_pca_distances(adata, obs_key, control, obsm_key='X_pca',
     def one_step(p):
         x2 = adata[adata.obs[obs_key]==p].obsm[obsm_key].copy()
         pwd = pairwise_distances(x1, x2, metric=dist)
-        M = len(x2)-1 if (np.isin(p, control)) & sample_correct else len(x2)
-        factor = N * M  # Thanks to Garrett Wong for finding this bug
+        factor = N * len(x2)
+        if sample_correct and p in control:
+            factor -= len(x2)  # Exclude one self-pair for each cell in this group.
         mean_pwd = np.sum(pwd) / factor
         return (p, mean_pwd)
     res = Parallel(n_jobs=n_jobs)(delayed(one_step)(p) for p in fct(groups))
@@ -217,9 +218,8 @@ def edist_to_control(adata, obs_key='perturbation', control='control',
                      obsm_key='X_pca', dist='sqeuclidean',  
                      sample_correct=True, n_jobs=-1, verbose=True):
     """Computes the edistance to control.
-    Computes the all E-distances between all groups of cells defined in
-    adata.obs[obs_key] (e.g. perturbations) and control cells. Distances are computed in embedding
-    space given by adata.obsm[obsm_key] (e.g. PCA space).
+    Computes E-distances between each group in adata.obs[obs_key] and the pooled
+    control cells. Distances are computed in adata.obsm[obsm_key] (e.g. PCA space).
 
     Arguments
     ---------
@@ -255,5 +255,8 @@ def edist_to_control(adata, obs_key='perturbation', control='control',
                                 sample_correct=sample_correct, n_jobs=n_jobs,
                                 verbose=False)
     # derive basic statistics
-    ed_to_c = 2 * deltas_to_c - sigmas - np.mean(sigmas.loc[control].values)
+    control_deltas = deltas_to_c.loc[deltas_to_c.index.isin(control), 'distance']
+    control_sizes = adata.obs[obs_key].value_counts().loc[control_deltas.index]
+    pooled_sigma = np.average(control_deltas, weights=control_sizes)
+    ed_to_c = 2 * deltas_to_c - sigmas - pooled_sigma
     return ed_to_c
