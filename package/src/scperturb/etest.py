@@ -29,6 +29,7 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
         Distance metric to use in embedding space.
     control: `str` or list of `str` of categories in `adata.obs[obskey]` (default: `'control'`)
         Defines the control group(s) in adata.obs[obs_key] to test against.
+        At least one control group is required, and every named group must contain cells.
     alpha: `float` between `0` and `1` (default: `0.05`)
         significance cut-off for the test to annotate significance.
     runs: `int` (default: `100`)
@@ -57,6 +58,11 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
 
     groups = pd.unique(adata.obs[obs_key])
     control = [control] if isinstance(control, str) else control
+    if not control:
+        raise ValueError("Specify at least one control group.")
+    missing_controls = pd.Index(control).difference(groups, sort=False).tolist()
+    if missing_controls:
+        raise ValueError(f"No cells for control groups {missing_controls!r} in adata.obs[{obs_key!r}].")
     
     # Precompute pairwise distances selectively once
     # (we need pairwise distances within each group and between each group and control)
