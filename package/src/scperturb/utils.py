@@ -29,6 +29,8 @@ def equal_subsampling(adata, obs_key, N_min=None):
         groups = counts.index[counts>=N_min]  # ignore groups with less than N_min cells to begin with
     else:
         groups=counts.index
+    if groups.empty:
+        return adata[:0].copy()
     # We select downsampling target counts by min-max, i.e.
     # the largest N such that every group has at least N cells before downsampling.
     N = np.min(counts)
