@@ -33,7 +33,15 @@ def equal_subsampling(adata, obs_key, N_min=None):
     # the largest N such that every group has at least N cells before downsampling.
     N = np.min(counts)
     N = N if N_min==None else np.max([N_min, N])
-    # subsample indices per group
-    indices = [np.random.choice(adata.obs_names[adata.obs[obs_key]==group], size=N, replace=False) for group in groups]
+    # Sample row positions so reused barcodes do not affect indexing.
+    labels = adata.obs[obs_key]
+    indices = [
+        np.random.choice(
+            np.flatnonzero(labels.eq(group).to_numpy(dtype=bool, na_value=False)),
+            size=N,
+            replace=False,
+        )
+        for group in groups
+    ]
     selection = np.hstack(np.array(indices))
     return adata[selection].copy()
