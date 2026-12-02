@@ -4,7 +4,7 @@ import scanpy as sc
 
 def equal_subsampling(adata, obs_key, N_min=None):
     """Subsample cells while retaining same class sizes.
-    Classes are given by obs_key pointing to categorical in adata.obs.
+    Classes are given by observed labels in adata.obs[obs_key].
     If N_min is given, downsamples to at least this number instead of the number
     of cells in the smallest class and throws out classes with less than N_min cells.
 
@@ -25,6 +25,9 @@ def equal_subsampling(adata, obs_key, N_min=None):
     """
 
     counts = adata.obs[obs_key].value_counts()
+    counts = counts[counts > 0]
+    if counts.empty:
+        return adata[:0].copy()
     if N_min is not None:
         groups = counts.index[counts>=N_min]  # ignore groups with less than N_min cells to begin with
     else:
