@@ -41,6 +41,7 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
         Number of jobs to use for parallelization. If `n_jobs=1`, no parallelization is used. The default uses all available threads.
     correction_method: `None` or any valid method for statsmodels.stats.multitest.multipletests (default: `'holm-sidak'`)
         Method used for multiple-testing correction, since we are testing each group in `adata.obs[obs_key]`.
+        If `None`, the adjusted columns repeat the unadjusted results.
     verbose: `bool` (default: `True`)
         Whether to show a progress bar iterating over all groups.
 
@@ -135,11 +136,14 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
     n_failures = pd.Series(np.clip(np.sum(results, axis=1), 1, np.inf), index=df.index)
     pvalues = n_failures / runs  # chance that our results was obtained by chance
 
-    # Apply multiple testing correction
-    significant_adj, pvalue_adj, _, _ = multipletests(pvalues.values, alpha=alpha, method=correction_method)
+    significant = pvalues < alpha
+    if correction_method is None:
+        significant_adj, pvalue_adj = significant, pvalues
+    else:
+        significant_adj, pvalue_adj, _, _ = multipletests(pvalues.values, alpha=alpha, method=correction_method)
 
     # Aggregate results
     tab = pd.DataFrame({'edist': df['edist'], 'pvalue': pvalues, 
-                        'significant': pvalues < alpha, 'pvalue_adj': pvalue_adj, 
+                        'significant': significant, 'pvalue_adj': pvalue_adj,
                         'significant_adj': significant_adj}, index=df.index)
     return tab
