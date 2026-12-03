@@ -61,13 +61,13 @@ etest <- function(seurat_object, groupby = "perturbation", control = "control",
             stop("The specified reduction was not found in the Seurat object.")
         }
     }
-    labels <- seurat_object[[]][[groupby]]
+    emb <- Seurat::Embeddings(seurat_object, reduction = reduction)
+    metadata <- seurat_object[[]]
+    labels <- metadata[[groupby]][match(rownames(emb), rownames(metadata))]
     groups <- unique(labels)
     if (!(control %in% groups)) {
-        stop("The specified control group was not found in the groupby column 
-             in the seurat_object metadata.")
+        stop("The specified control group was not found in the selected reduction.")
     }
-    emb <- Seurat::Embeddings(seurat_object, reduction = reduction)
 
     df <- data.frame(row.names = groups, pval = rep(NA, length(groups)))
     if (verbose) {
@@ -126,9 +126,10 @@ edist <- function(seurat_object, groupby = "perturbation", reduction = "pca",
             stop("The specified reduction was not found in the Seurat object.")
         }
     }
-    labels <- seurat_object[[]][[groupby]]
-    groups <- unique(labels)
     emb <- Seurat::Embeddings(seurat_object, reduction = reduction)
+    metadata <- seurat_object[[]]
+    labels <- metadata[[groupby]][match(rownames(emb), rownames(metadata))]
+    groups <- unique(labels)
 
     df <- setNames(data.frame(matrix(ncol = length(groups),
                                      nrow = length(groups)),
