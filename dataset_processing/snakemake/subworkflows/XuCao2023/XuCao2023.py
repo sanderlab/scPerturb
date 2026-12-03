@@ -36,7 +36,7 @@ assert all(adata.obs_names==ndata.obs_names)
 assert all(adata.obs_names==sdata.obs_names)
 
 adata.layers['nascent_counts'] = ndata.X.copy()
-adata.obsm['sgRNA_counts'] = pd.DataFrame(sdata.X.A, index=sdata.obs_names, columns=sdata.var_names, dtype=int)
+adata.obsm['sgRNA_counts'] = pd.DataFrame(sdata.X.toarray(), index=sdata.obs_names, columns=sdata.var_names, dtype=int)
 full_obs = pd.read_csv(TEMPDIR / 'XuCao2023/' / f'GSM6752591_on_target_cell_metadata.csv', index_col=0)
 assert all(adata.obs_names==full_obs.index)
 adata.obs = full_obs.copy()
