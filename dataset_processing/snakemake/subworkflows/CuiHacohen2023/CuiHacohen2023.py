@@ -29,7 +29,7 @@ adata.obs.rename({
 }, axis=1, inplace=True)
 adata.obs.drop(['orig.ident'], axis=1, inplace=True)
 adata.obs.perturbation = adata.obs.perturbation.astype(str)
-adata.obs['perturbation'][adata.obs['perturbation']=='PBS'] = 'control'
+adata.obs.loc[adata.obs['perturbation'] == 'PBS', 'perturbation'] = 'control'
 adata.obs['nperts'] = [1-p.count('control') if type(p)==str else 0 for p in adata.obs.perturbation]
 adata.obs['perturbation_type'] = 'cytokines'
 adata.obs['disease'] = "healthy"
