@@ -42,9 +42,9 @@ assert all(adata.obs_names==full_obs.index)
 adata.obs = full_obs.copy()
 
 # harmonize metadata
-adata.obs.rename({'UMI_counts': 'ncounts', 'target_genes': 'perturbation', 'target': 'guide_id'}, axis=1, inplace=True)
+adata.obs.rename({'target_genes': 'perturbation', 'target': 'guide_id'}, axis=1, inplace=True)
 adata.obs.perturbation.replace('NO-TARGET', 'control', inplace=True)
-cols = ['perturbation', 'ncounts', 'nascent_UMI_counts', 'nascent_ratio', 'guide_id', 'gRNA_UMI_counts', 'nascent_MT_ratio', 'Cell_cycle_phase', 'whole_exon_ratio', 'new_exon_ratio']
+cols = ['perturbation', 'UMI_counts', 'nascent_UMI_counts', 'nascent_ratio', 'guide_id', 'gRNA_UMI_counts', 'nascent_MT_ratio', 'Cell_cycle_phase', 'whole_exon_ratio', 'new_exon_ratio']
 adata.obs = adata.obs[cols]
 adata.obs['target'] = adata.obs['perturbation'].astype(str)
 
