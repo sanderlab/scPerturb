@@ -57,6 +57,7 @@ def process_ReplogleWeissman2022(DIR= 'ReplogleWeissman2022/', WDIR="processed/"
         adata.obs['percent_ribo'] = np.divide(ribomat, adata.obs['ncounts'])
         # fix duplicates TBCE, HSPA14 
 
+        adata.var['gene_symbol'] = adata.var['gene_name']
         adata.var['gene_name'] = adata.var['gene_name'].astype("object")
         adata.var.loc[adata.var['gene_name'] == "TBCE",'gene_name']  = 'TBCE_'+adata.var.loc[adata.var['gene_name'] == "TBCE",:].index.values
         adata.var.loc[adata.var['gene_name'] == "HSPA14",'gene_name']  = 'HSPA14_'+adata.var.loc[adata.var['gene_name'] == "HSPA14",:].index.values
