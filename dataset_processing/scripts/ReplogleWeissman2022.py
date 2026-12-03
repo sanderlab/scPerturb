@@ -46,6 +46,8 @@ def process_ReplogleWeissman2022(DIR= 'ReplogleWeissman2022/', WDIR="processed/"
         adata.obs["perturbation_type"] = "CRISPR"
         adata.obs['tissue_type']="cell_line"
         
+        if "mitopercent" in adata.obs:
+            adata.obs["mitopercent"] *= 100
         adata.obs.rename(columns={"mitopercent": "percent_mito", "sgID_AB":"guide_id", "gem_group":"batch"},inplace=True)
         adata.obs['ncounts']= adata.X.sum(1)
         adata.obs['ngenes'] = np.count_nonzero(adata.X, axis =1)
@@ -54,7 +56,7 @@ def process_ReplogleWeissman2022(DIR= 'ReplogleWeissman2022/', WDIR="processed/"
         # percent_ribo
         ribomat = adata[:,adata.var["gene_name"].str.startswith(("RPS","RPL"))]
         ribomat = ribomat.X.sum(1)
-        adata.obs['percent_ribo'] = np.divide(ribomat, adata.obs['ncounts'])
+        adata.obs['percent_ribo'] = np.divide(ribomat, adata.obs['ncounts']) * 100
         # fix duplicates TBCE, HSPA14 
 
         adata.var['gene_name'] = adata.var['gene_name'].astype("object")
