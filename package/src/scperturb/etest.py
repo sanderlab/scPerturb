@@ -15,7 +15,7 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
     """Performs Monte Carlo permutation test with E-distance as test statistic.
     Tests for each group of cells defined in adata.obs[obs_key] if it is significantly
     different from control based on the E-distance in adata.obsm[obsm_key] space.
-    Does multiple-testing correction using per default with Holm-Sidak.
+    Adjusts p-values across the tested groups with Holm-Sidak by default.
 
     Arguments
     ---------
@@ -135,8 +135,14 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
     n_failures = pd.Series(np.clip(np.sum(results, axis=1), 1, np.inf), index=df.index)
     pvalues = n_failures / runs  # chance that our results was obtained by chance
 
-    # Apply multiple testing correction
-    significant_adj, pvalue_adj, _, _ = multipletests(pvalues.values, alpha=alpha, method=correction_method)
+    # Controls are retained in the output but do not represent tests.
+    tested = ~pvalues.index.isin(control)
+    significant_adj = pd.Series(False, index=pvalues.index)
+    pvalue_adj = pvalues.copy()
+    if tested.any():
+        rejected, adjusted, _, _ = multipletests(pvalues.loc[tested], alpha=alpha, method=correction_method)
+        significant_adj.loc[tested] = rejected
+        pvalue_adj.loc[tested] = adjusted
 
     # Aggregate results
     tab = pd.DataFrame({'edist': df['edist'], 'pvalue': pvalues, 
