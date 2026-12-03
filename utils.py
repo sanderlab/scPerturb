@@ -335,7 +335,7 @@ def assert_annotations(adata):
     assert adata.obs.index.name == 'cell_barcode', "Please set your index name correctly using 'adata.obs.index.names = ['cell_barcode']'"
     for obs_key in ['disease', 'cancer', 'tissue_type', 'perturbation', 'organism', 'perturbation_type', 'ncounts', 'ngenes', 'nperts', 'percent_mito', 'percent_ribo']:
         assert obs_key in adata.obs.keys(), f"There is no column `{obs_key}` in adata.obs. Please annotate it (worst case: set it all to None)!"
-    if (adata.obs.tissue_type[0] == 'cell_line') or (adata.obs.tissue_type[0] == 'organoid'):
+    if adata.obs['tissue_type'].iloc[0] in ('cell_line', 'organoid'):
         assert 'cell_line' in adata.obs.keys(), f"There is no column `cell_line` in adata.obs, even though this is a cell culture model. Please annotate it (worst case: set it all to None)!"
     for var_key in ['ncounts', 'ncells']:
         assert var_key in adata.var.keys(), f"There is no column `{var_key}` in adata.var. Please annotate it (worst case: set it all to None)!"
