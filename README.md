@@ -51,7 +51,7 @@ install.packages('scperturbR')
 ## Reproducibility
 Instructions to run the code to reproduce the figures and tables in the paper and supplement:
 - install conda if necessary (also check out mamba, it's way faster)
-- run "conda env create -f sc_env.yaml" to create a new conda environment with all the necessary packages to run the code (**you will need this**)
+- run "conda env create -f environments/sc_env.yaml" from the repository root to create a new conda environment with all the necessary packages to run the code (**you will need this**)
 - activate the environment with "conda activate sc_env"
 - download all the datasets from [scperturb.org](https://scperturb.org/)
 - in "config.yaml", change paths, especially the one to the directory where the data was downloaded to
