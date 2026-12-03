@@ -79,5 +79,5 @@ def process_ReplogleWeissman2022(DIR= 'ReplogleWeissman2022/', WDIR="processed/"
     utils.write_as_singles(adata,WDIR,"ReplogleWeissman2022/K562_gwps", add_h5=True)
 
     adata = sc.read_h5ad(os.path.join(DIR,"rpe1_raw_singlecell_01.h5ad"))
-    adata = reformat_adata(adata)
+    adata = reformat_adata(adata, celltype="RPE1")
     utils.write_as_singles(adata, WDIR, "ReplogleWeissman2022/rpe1", add_h5=True)
