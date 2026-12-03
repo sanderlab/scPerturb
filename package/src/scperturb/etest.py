@@ -33,7 +33,8 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
         significance cut-off for the test to annotate significance.
     runs: `int` (default: `100`)
         Number of iterations for the permutation test. This is basically the resolution of the E-test p-value.
-        E.g. if you choose two iterations, then the p-value can only have 3 values `(0, .5, 1)`. Lower numbers will be much faster.
+        The observed assignment is included, so two iterations can yield p-values of `1/3`, `2/3`, or `1`.
+        Lower numbers will be much faster.
         We do not recommend going lower than `100` and suggest between `100` and `10000` iterations.
     sample_correct: `bool` (default: `True`)
         Whether make the estimator for sigma more unbiased (dividing by N-1 instead of N, similar to sample and population variance).
@@ -132,8 +133,8 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
     # Evaluate test (hypothesis vs null hypothesis)
     # count times shuffling resulted in larger or equal e-distance
     results = np.array(pd.concat([r['edist'] - df['edist'] for r in res], axis=1) >= 0, dtype=int)
-    n_failures = pd.Series(np.clip(np.sum(results, axis=1), 1, np.inf), index=df.index)
-    pvalues = n_failures / runs  # chance that our results was obtained by chance
+    n_exceedances = pd.Series(np.sum(results, axis=1), index=df.index)
+    pvalues = (n_exceedances + 1) / (runs + 1)
 
     # Apply multiple testing correction
     significant_adj, pvalue_adj, _, _ = multipletests(pvalues.values, alpha=alpha, method=correction_method)
