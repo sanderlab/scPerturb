@@ -312,7 +312,10 @@ def annotate_qc(adata, species='detect'):
 
     # perturbation stuff
     if 'nperts' not in adata.obs.keys():
-        adata.obs['nperts'] = [len(x.split('_')) if isinstance(x, str) else 0 for x in adata.obs.perturbation]
+        adata.obs['nperts'] = [
+            len(label.split('_')) if isinstance(label, str) and label != 'control' else 0
+            for label in adata.obs.perturbation
+        ]
 
 def equal_subsampling_old(adata, obs_key, N_min=None, remove_low=False):
     '''
