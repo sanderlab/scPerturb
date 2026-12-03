@@ -13,7 +13,8 @@ from scipy.io import mmwrite
 from scipy.sparse import issparse
 from scipy.stats import zscore
 from sklearn.metrics import pairwise_distances
-from scipy.cluster.hierarchy import distance, linkage, dendrogram
+from scipy.cluster.hierarchy import linkage, dendrogram
+from scipy.spatial import distance
 from shutil import copyfileobj
 from chembl_webresource_client.new_client import new_client
 
