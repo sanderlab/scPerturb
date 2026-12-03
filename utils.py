@@ -85,7 +85,7 @@ def write_as_singles(adata, path, name, add_h5=False, h5_compression='gzip'):
     adata.varm --> varm/
     Note that adata.uns is not recoverable.
     If add_h5==True, is also saves the object as an h5 file in the
-    same folder as "name".h5.
+    same folder, using the last component of "name" with a .h5ad extension.
 
     Parameters
     ----------
@@ -104,7 +104,7 @@ def write_as_singles(adata, path, name, add_h5=False, h5_compression='gzip'):
     def create_folder(folder):
         # create directory if necessary
         if not os.path.isdir(folder):
-            os.mkdir(folder)
+            os.makedirs(folder, exist_ok=True)
         else:
             warn(f'{folder} already exists. Possibly overwriting files...')
 
@@ -146,7 +146,8 @@ def write_as_singles(adata, path, name, add_h5=False, h5_compression='gzip'):
 
     # write h5 if needed
     if add_h5:
-        adata.write(f'{folder}/{name}.h5ad', compression=h5_compression)
+        filename = os.path.basename(os.path.normpath(name))
+        adata.write(f'{folder}/{filename}.h5ad', compression=h5_compression)
 
 
 def read_from_singles(folder, use_h5=True):
