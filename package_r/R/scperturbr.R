@@ -69,7 +69,7 @@ etest <- function(seurat_object, groupby = "perturbation", control = "control",
     }
     emb <- Seurat::Embeddings(seurat_object, reduction = reduction)
 
-    df <- data.frame(row.names = groups, pval = rep(NA, length(groups)))
+    df <- data.frame(row.names = as.character(groups), pval = rep(NA, length(groups)))
     if (verbose) {
         print("Computing E-test statistics for each group.")
         }
@@ -79,8 +79,9 @@ etest <- function(seurat_object, groupby = "perturbation", control = "control",
         d <- stats::dist(rbind(x, y))
         res <- energy::eqdist.etest(d, sizes = c(nrow(x), nrow(y)),
                                     distance = TRUE, R = permutations)
-        df[group, "pval"] <- res$"p.value"
-        df[group, "edist"] <- res$statistic
+        group_name <- as.character(group)
+        df[group_name, "pval"] <- res$"p.value"
+        df[group_name, "edist"] <- res$statistic
     }
     return(df)
 }
@@ -132,7 +133,7 @@ edist <- function(seurat_object, groupby = "perturbation", reduction = "pca",
 
     df <- setNames(data.frame(matrix(ncol = length(groups),
                                      nrow = length(groups)),
-                              row.names = groups),
+                              row.names = as.character(groups)),
                    groups)
     if (verbose) {
         print("Computing E-test statistics for each group.")
@@ -161,7 +162,9 @@ edist <- function(seurat_object, groupby = "perturbation", reduction = "pca",
                 ed <- 2 * (sum(dist_xy) / (N * M)) - (sum(dist_x) / (N * N)) - (sum(dist_y) / (M * M))
             }
 
-            df[groupx, groupy] <- df[groupy, groupx] <- ed
+            x_name <- as.character(groupx)
+            y_name <- as.character(groupy)
+            df[x_name, y_name] <- df[y_name, x_name] <- ed
         }
         completed_groups <- c(completed_groups, groupx)
     }
