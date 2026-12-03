@@ -304,7 +304,11 @@ def annotate_qc(adata, species='detect'):
         get_mito_percentage(adata, species)
     if 'percent_ribo' not in adata.obs.keys():
         get_ribo_percentage(adata, species)
-    if adata.obs['tissue_type'][0]=='tissue' and 'percent_hemo' not in adata.obs.keys():
+    if (
+        'percent_hemo' not in adata.obs
+        and 'tissue_type' in adata.obs
+        and adata.obs['tissue_type'].isin(['primary', 'tissue']).any()
+    ):
         get_hemo_percentage(adata, species)
 
     # rename index
