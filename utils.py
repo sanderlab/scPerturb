@@ -15,7 +15,6 @@ from scipy.stats import zscore
 from sklearn.metrics import pairwise_distances
 from scipy.cluster.hierarchy import distance, linkage, dendrogram
 from shutil import copyfileobj
-from chembl_webresource_client.new_client import new_client
 
 
 def random_split(adata, key='perturbation', inplace=True):
@@ -34,6 +33,8 @@ def query_chembl_drugs(names, qkeys=['pref_name', 'molecule_chembl_id', 'molecul
     '''
     Returns results (pandas.DataFrame), amb_results (pandas.DataFrame), not_found (list).
     '''
+    from chembl_webresource_client.new_client import new_client
+
     drug_client = new_client.molecule
     names = list(names) if isinstance(names, pd.Index) else [names] if isinstance(names, str) else names
     results = []
