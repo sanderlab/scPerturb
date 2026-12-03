@@ -37,6 +37,7 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
         We do not recommend going lower than `100` and suggest between `100` and `10000` iterations.
     sample_correct: `bool` (default: `True`)
         Whether make the estimator for sigma more unbiased (dividing by N-1 instead of N, similar to sample and population variance).
+        Requires at least two cells in each tested group and in the pooled control group.
     n_jobs: `int` (default: `-1`)
         Number of jobs to use for parallelization. If `n_jobs=1`, no parallelization is used. The default uses all available threads.
     correction_method: `None` or any valid method for statsmodels.stats.multitest.multipletests (default: `'holm-sidak'`)
@@ -58,6 +59,16 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
     groups = pd.unique(adata.obs[obs_key])
     control = [control] if isinstance(control, str) else control
     
+    M = adata.obs[obs_key].isin(control).sum()
+    if sample_correct:
+        sizes = adata.obs[obs_key].value_counts()
+        tested_sizes = sizes[~sizes.index.isin(control)]
+        if M == 1 and (tested_sizes > 0).any():
+            raise ValueError("Sample correction requires at least two cells in the pooled control group.")
+        singletons = tested_sizes.index[tested_sizes == 1].tolist()
+        if singletons:
+            raise ValueError(f"Sample correction requires at least two cells per tested group: {singletons!r}.")
+
     # Precompute pairwise distances selectively once
     # (we need pairwise distances within each group and between each group and control)
     # Note: this could be improved further, since we compute distances within control multiple times here. Speedup likely minimal though.
@@ -69,7 +80,6 @@ def etest(adata, obs_key='perturbation', obsm_key='X_pca', dist='sqeuclidean',
 
     # Approximate sampling from null distribution (equal distributions)
     fct = tqdm if verbose else lambda x: x  # progress bar y/n
-    M = np.sum(adata.obs[obs_key].isin(control))  # number of cells in control group
     def one_step():
         # per perturbation, shuffle with control and compute e-distance
         df = pd.DataFrame(index=groups, columns=['edist'], dtype=float)
