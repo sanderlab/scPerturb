@@ -74,8 +74,8 @@ etest <- function(seurat_object, groupby = "perturbation", control = "control",
         print("Computing E-test statistics for each group.")
         }
     for (group in groups) {
-        x <- as.matrix(emb)[labels == control, ]
-        y <- as.matrix(emb)[labels == group, ]
+        x <- as.matrix(emb)[labels == control, , drop = FALSE]
+        y <- as.matrix(emb)[labels == group, , drop = FALSE]
         d <- stats::dist(rbind(x, y))
         res <- energy::eqdist.etest(d, sizes = c(nrow(x), nrow(y)),
                                     distance = TRUE, R = permutations)
@@ -143,8 +143,8 @@ edist <- function(seurat_object, groupby = "perturbation", reduction = "pca",
             if (groupy %in% completed_groups) {
                 next
             }  # skip if already computed
-            x <- as.matrix(emb)[labels == groupx, ]
-            y <- as.matrix(emb)[labels == groupy, ]
+            x <- as.matrix(emb)[labels == groupx, , drop = FALSE]
+            y <- as.matrix(emb)[labels == groupy, , drop = FALSE]
             # this is the original edist function by Rizzo et al.
             # res <- energy::edist(c(x,y), s=c(50,50), distance = FALSE)  
 
